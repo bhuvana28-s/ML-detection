@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MalwareGuard Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <!-- HEADER -->
+        <header>
+            <h1>🛡️ MalwareGuard Pro</h1>
+            <p class="subtitle">AI-Powered Malware Detection System</p>
+        </header>
+
+        <!-- STATS CARDS - shows counts at top -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🔍</div>
+                <div class="stat-content">
+                    <h3 id="total">0</h3>
+                    <p>Total Detections</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-content">
+                    <h3 id="today">0</h3>
+                    <p>Today's Detections</p>
+                </div>
+            </div>
+            <div class="stat-card critical">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <h3 id="critical">0</h3>
+                    <p>Critical Threats</p>
+                </div>
+            </div>
+            <div class="stat-card ml">
+                <div class="stat-icon">🤖</div>
+                <div class="stat-content">
+                    <h3 id="ml-today">0</h3>
+                    <p>ML Detections Today</p>
+                </div>
+            </div>
+            <div class="stat-card accuracy">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <h3 id="ml-accuracy">0%</h3>
+                    <p>ML Accuracy</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <h2>📊 Detection Timeline (7 Days)</h2>
+                <canvas id="timelineChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2>🎯 Threat Levels</h2>
+                <canvas id="threatChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2>🔬 Detection Methods</h2>
+                <canvas id="methodsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- RECENT DETECTIONS TABLE -->
+        <div class="table-card">
+            <h2>🚨 Recent Detections</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Filename</th>
+                            <th>Malware Name</th>
+                            <th>Threat Level</th>
+                            <th>Detection Method</th>
+                            <th>ML Score</th>
+                            <th>VT Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detections-body">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                Loading detections...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TOP MALWARE LIST -->
+        <div class="table-card">
+            <h2>🦠 Top Detected Malware</h2>
+            <div id="top-malware">
+                <p class="loading">Loading...</p>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>
+                🔄 Auto-refreshes every 5 seconds |
+                Last update: <span id="last-update">Never</span>
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Our custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

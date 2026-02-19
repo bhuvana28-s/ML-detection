@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  # ClamAV Antivirus
+  clamav:
+    image: clamav/clamav:latest
+    container_name: clamav
+    ports:
+      - "3310:3310"
+    volumes:
+      - clamav-data:/var/lib/clamav
+      - ./quarantine:/quarantine:ro
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  database:
+    image: postgres:14-alpine
+    container_name: malware-db
+    environment:
+      POSTGRES_DB: malware_detection
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: SecurePass123!
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  # Scanner Service
+  scanner:
+    build: ./scanner
+    container_name: malware-scanner
+    depends_on:
+      - clamav
+      - database
+    volumes:
+      - ./quarantine:/app/quarantine
+      - ./watch:/app/watch
+    environment:
+      - DB_HOST=database
+      - DB_NAME=malware_detection
+      - DB_USER=admin
+      - DB_PASSWORD=SecurePass123!
+      - CLAMAV_HOST=clamav
+      - VIRUSTOTAL_API_KEY=6976e411c097ca9ab2192969efbcd79f9fb58fedd6fc9e771693da4908a799b5
+    restart: unless-stopped
+
+  # ML Detector with Dataset
+  ml-detector:
+    build: ./ml-detector
+    container_name: ml-detector
+    depends_on:
+      - database
+    volumes:
+      - ./watch:/app/watch
+      - ./dataset:/app/dataset
+      - ml-models:/app/models
+    environment:
+      - DB_HOST=database
+      - DB_NAME=malware_detection
+      - DB_USER=admin
+      - DB_PASSWORD=SecurePass123!
+    restart: unless-stopped
+
+  # Dashboard
+  dashboard:
+    build: ./dashboard
+    container_name: malware-dashboard
+    depends_on:
+      - database
+    ports:
+      - "8080:5000"
+    environment:
+      - DB_HOST=database
+      - DB_NAME=malware_detection
+      - DB_USER=admin
+      - DB_PASSWORD=SecurePass123!
+    restart: unless-stopped
+
+volumes:
+  clamav-data:
+  db-data:
+  ml-models:
